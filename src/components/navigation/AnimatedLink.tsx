@@ -15,7 +15,7 @@ export interface AnimatedLinkProps {
 
 /**
  * One link used by both the desktop sidebar and the mobile bottom nav.
- * The soft-blue pill slides to the active item â€” the only place
+ * The soft-blue pill slides to the active item — the only place
  * the accent colour is allowed to be dominant.
  */
 export function AnimatedLink({

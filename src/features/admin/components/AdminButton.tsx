@@ -18,7 +18,7 @@ export interface AdminButtonProps extends HTMLMotionProps<'button'> {
 /*
  * Admin actions use the console palette (#007BA7 / #FF2D95), not the student
  * app's soft blue. White text on #007BA7 is 4.8:1, and #FF2D95 on the dark
- * surface is 5.7:1 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â both clear WCAG AA.
+ * surface is 5.7:1 — both clear WCAG AA.
  */
 const variants: Record<Variant, string> = {
   primary:

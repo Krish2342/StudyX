@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, Bookmark, ExternalLink, Flag, Share2, Star, X } from 'lucide-react'
+import { ArrowLeft, Bookmark, Download, ExternalLink, Flag, Share2, Star, X } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { Select } from '@/components/ui/Select'
 import { useToast } from '@/hooks/useToast'
 import { useAuth } from '@/features/auth/useAuth'
+import { parseDriveLink } from '@/services/driveLinks'
 import { fetchResource, rateResource, reportResource, toggleBookmark, trackResourceEvent, type ResourceRecord, type ResourceReportReason } from '@/services/resourceService'
 import { supabase } from '@/lib/supabase'
 
@@ -85,6 +87,9 @@ export function ResourceDetail() {
   if (loading) return <p className="py-16 text-center text-sm text-paper-faint">Loading resource...</p>
   if (error || !resource) return <Card interactive={false} className="mx-auto max-w-2xl p-8 text-center"><h1 className="font-display text-2xl font-semibold text-paper">Resource unavailable</h1><p className="mt-2 text-sm text-paper-dim">{error ?? 'This resource may have been removed.'}</p><Button className="mt-6" onClick={() => navigate('/app/explore')}>Back to explore</Button></Card>
 
+  const drive = parseDriveLink(resource.google_drive_url)
+  const meta = [resource.college?.name, resource.branch?.name, resource.semester?.label, resource.subject?.name].filter(Boolean) as string[]
+
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
       <Link to="/app/explore" className="inline-flex items-center gap-2 text-sm text-paper-dim hover:text-sky"><ArrowLeft className="size-4" aria-hidden="true" /> Back to explore</Link>
@@ -98,11 +103,26 @@ export function ResourceDetail() {
         <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[1fr_240px]">
           <div>
             <p className="whitespace-pre-wrap text-sm leading-7 text-paper-dim">{resource.description || 'No description was provided.'}</p>
-            <div className="mt-6 flex flex-wrap gap-2 text-xs text-paper-faint">
-              <span>{resource.college?.name}</span><span>Ã‚Â·</span><span>{resource.branch?.name}</span><span>Ã‚Â·</span><span>{resource.semester?.label}</span><span>Ã‚Â·</span><span>{resource.subject?.name}</span>
-            </div>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href={resource.google_drive_url} target="_blank" rel="noreferrer"><Button icon={<ExternalLink className="size-4" />}>Open resource</Button></a>
+            {meta.length > 0 && (
+              <p className="mt-6 text-xs text-paper-faint">{meta.join(' · ')}</p>
+            )}
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <a href={resource.google_drive_url} target="_blank" rel="noreferrer" className={LINK_PRIMARY}>
+                <ExternalLink className="size-4" aria-hidden="true" />
+                Open resource
+              </a>
+              {drive.downloadUrl && (
+                <a
+                  href={drive.downloadUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={LINK_SECONDARY}
+                  title={drive.format ? `Downloads as a .${drive.format} file` : 'Downloads the original file'}
+                >
+                  <Download className="size-4" aria-hidden="true" />
+                  Download
+                </a>
+              )}
               <Button variant="secondary" icon={<Bookmark className={`size-4 ${resource.is_bookmarked ? 'fill-sky text-sky' : ''}`} />} onClick={() => void save()}>{resource.is_bookmarked ? 'Saved' : 'Save'}</Button>
               <Button variant="secondary" icon={<Share2 className="size-4" />} onClick={() => void share()}>Share</Button>
               <Button variant="ghost" icon={<Flag className="size-4" />} onClick={() => setReportOpen(true)}>Report</Button>
@@ -125,14 +145,14 @@ export function ResourceDetail() {
               <button type="button" onClick={() => setReportOpen(false)} aria-label="Close report dialog" className="text-paper-faint hover:text-paper"><X className="size-5" aria-hidden="true" /></button>
             </div>
             <p className="mt-2 text-sm leading-6 text-paper-dim">Tell us what needs attention. Reports are reviewed by the Super Admin.</p>
-            <label className="mt-5 flex flex-col gap-1.5 text-sm font-medium text-paper">Reason
-              <select value={reportReason} onChange={(event) => setReportReason(event.target.value as ResourceReportReason)} className="h-11 rounded-control border border-white/10 bg-white/4 px-3 text-sm text-paper focus:border-sky/70 focus:outline-none">
-                <option value="broken_link">Broken or inaccessible link</option>
-                <option value="incorrect_content">Incorrect academic content</option>
-                <option value="copyright">Copyright concern</option>
-                <option value="other">Other</option>
-              </select>
-            </label>
+            <div className="mt-5">
+              <Select
+                label="Reason"
+                value={reportReason}
+                onChange={(value) => setReportReason(value as ResourceReportReason)}
+                options={REPORT_REASONS}
+              />
+            </div>
             <label className="mt-4 flex flex-col gap-1.5 text-sm font-medium text-paper">Details
               <textarea value={reportDetails} onChange={(event) => setReportDetails(event.target.value)} rows={4} maxLength={1000} className="rounded-control border border-white/10 bg-white/4 p-3 text-sm text-paper focus:border-sky/70 focus:outline-none" />
             </label>
@@ -143,3 +163,22 @@ export function ResourceDetail() {
     </div>
   )
 }
+
+/**
+ * The detail page needs real links, not buttons: "Open resource" and "Download"
+ * navigate somewhere. <Button> renders a <button>, and nesting that inside an
+ * <a> is invalid HTML, so these anchors borrow the button styling instead.
+ */
+const LINK_BASE =
+  'inline-flex h-11 items-center justify-center gap-2 rounded-control px-5 text-sm whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-sky focus-visible:outline-offset-2'
+
+const LINK_PRIMARY = `${LINK_BASE} bg-sky font-semibold text-ink shadow-[0_8px_24px_rgba(141,185,240,0.22)] hover:bg-sky-bright active:bg-sky-deep`
+
+const LINK_SECONDARY = `${LINK_BASE} border border-white/12 bg-white/6 text-paper hover:border-white/20 hover:bg-white/10`
+
+const REPORT_REASONS = [
+  { value: 'broken_link', label: 'Broken or inaccessible link' },
+  { value: 'incorrect_content', label: 'Incorrect academic content' },
+  { value: 'copyright', label: 'Copyright concern' },
+  { value: 'other', label: 'Other' },
+]

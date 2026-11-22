@@ -5,7 +5,7 @@ import { SectionHeading } from '@/components/ui/SectionHeading'
 import { Badge } from '@/components/ui/Badge'
 
 /**
- * Bento feature grid Ã¢â‚¬â€ deliberately varied card sizes so the layout
+ * Bento feature grid — deliberately varied card sizes so the layout
  * never reads as a row of identical boxes.
  */
 export function BentoFeatures() {
@@ -16,17 +16,17 @@ export function BentoFeatures() {
           <SectionHeading
             eyebrow="Why StudyX"
             title="Built for the whole study loop"
-            description="Find Ã¢â€ â€™ study Ã¢â€ â€™ understand Ã¢â€ â€™ practice Ã¢â€ â€™ prepare Ã¢â€ â€™ share, all inside one focused dark workspace."
+            description="Find → study → understand → practice → prepare → share, all inside one focused dark workspace."
           />
         </Reveal>
 
         <Stagger className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-3 md:grid-rows-5">
-          {/* Wide Ã¢â‚¬â€ resource library */}
+          {/* Wide — resource library */}
           <StaggerItem className="md:col-span-2 md:row-span-3">
             <BentoCard
               icon={Compass}
               title="A library that knows your syllabus"
-              body="Notes, books, previous year papers, question banks, lab manuals and PPTs Ã¢â‚¬â€ filtered by your college, branch and semester, so nothing irrelevant ever appears."
+              body="Notes, books, previous year papers, question banks, lab manuals and PPTs — filtered by your college, branch and semester, so nothing irrelevant ever appears."
               badge="10 categories"
               tall
             >
@@ -38,12 +38,12 @@ export function BentoFeatures() {
             </BentoCard>
           </StaggerItem>
 
-          {/* Tall Ã¢â‚¬â€ AI tools */}
+          {/* Tall — AI tools */}
           <StaggerItem className="md:row-span-4">
             <BentoCard
               icon={GraduationCap}
               title="AI that fits how you're examined"
-              body="Choose your source, your marks and your output language Ã¢â‚¬â€ then generate, copy, save or regenerate."
+              body="Choose your source, your marks and your output language — then generate, copy, save or regenerate."
               badge="Available now"
               tall
             >
@@ -60,17 +60,17 @@ export function BentoFeatures() {
             </BentoCard>
           </StaggerItem>
 
-          {/* Small Ã¢â‚¬â€ community */}
+          {/* Small — community */}
           <StaggerItem>
-            <BentoCard icon={Users} title="Ask, don't scroll" body="Discussions filtered by subject Ã¢â‚¬â€ no noise." />
+            <BentoCard icon={Users} title="Ask, don't scroll" body="Discussions filtered by subject — no noise." />
           </StaggerItem>
 
-          {/* Small Ã¢â‚¬â€ sharing */}
+          {/* Small — sharing */}
           <StaggerItem>
             <BentoCard icon={FileText} title="Share once, help many" body="Submit a Drive link; students get a clean card, never a raw URL." />
           </StaggerItem>
 
-          {/* Wide bottom Ã¢â‚¬â€ trust */}
+          {/* Wide bottom — trust */}
           <StaggerItem className="md:col-span-2">
             <BentoCard
               icon={ShieldCheck}

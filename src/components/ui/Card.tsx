@@ -52,7 +52,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode
   /** Adds the subtle lift-on-hover treatment. */
   interactive?: boolean
-  /** Removes the top-lit gradient ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â useful for cards with their own background. */
+  /** Removes the top-lit gradient — useful for cards with their own background. */
   plain?: boolean
 }
 

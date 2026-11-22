@@ -9,7 +9,7 @@ import { fetchDiscussions, fetchNotifications, type DiscussionRecord, type Notif
 
 type Tab = 'community' | 'notifications'
 
-/** One card with two tabs Ã¢â‚¬â€ keeps the bento grid tight on desktop. */
+/** One card with two tabs — keeps the bento grid tight on desktop. */
 export function ActivityCard({ className = '' }: { className?: string }) {
   const [tab, setTab] = useState<Tab>('community')
   const { user } = useAuth()

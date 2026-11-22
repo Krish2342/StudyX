@@ -42,7 +42,7 @@ export function GlobalSearch({ compact = false }: { compact?: boolean }) {
     localStorage.setItem(RECENT_KEY, JSON.stringify(next))
     setOpen(false)
     setTerm(clean)
-    toast(`Searching StudyX for Ã¢â‚¬Å“${clean}Ã¢â‚¬Â`, 'info')
+    toast(`Searching StudyX for “${clean}”`, 'info')
     navigate('/app/explore')
   }
 
@@ -74,7 +74,7 @@ export function GlobalSearch({ compact = false }: { compact?: boolean }) {
               setOpen(true)
             }}
             onFocus={() => setOpen(true)}
-            placeholder="Search notes, subjects, papersÃ¢â‚¬Â¦"
+            placeholder="Search notes, subjects, papers…"
             autoComplete="off"
             className={[
               'h-11 w-full rounded-full border border-white/10 bg-white/4 pr-10 pl-10 text-sm text-paper',
@@ -121,7 +121,7 @@ export function GlobalSearch({ compact = false }: { compact?: boolean }) {
                   )}
                 </div>
                 {recent.length === 0 ? (
-                  <p className="px-1 py-3 text-sm text-paper-faint">Nothing yet Ã¢â‚¬â€ try Ã¢â‚¬Å“DBMSÃ¢â‚¬Â or Ã¢â‚¬Å“Operating SystemsÃ¢â‚¬Â.</p>
+                  <p className="px-1 py-3 text-sm text-paper-faint">Nothing yet — try “DBMS” or “Operating Systems”.</p>
                 ) : (
                   <ul className="flex flex-col gap-0.5">
                     {recent.map((r) => (

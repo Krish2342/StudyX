@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { ResourceCard } from '@/components/resources/ResourceCard'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { Select } from '@/components/ui/Select'
 import { useAuth } from '@/features/auth/useAuth'
 import { fetchAcademicCatalog, type CatalogOption } from '@/services/profileService'
 import { fetchResources, toggleBookmark, type ResourceFilters, type ResourceRecord } from '@/services/resourceService'
@@ -78,11 +79,52 @@ export function Explore() {
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-paper-faint" aria-hidden="true" />
             <input value={filters.query ?? ''} onChange={(event) => updateFilter('query', event.target.value)} placeholder="Search resources, subjects or topics" className="h-11 w-full rounded-control border border-white/12 bg-white/4 pr-3.5 pl-10 text-sm text-paper placeholder:text-paper-faint focus:border-sky/70 focus:outline-none" />
           </label>
-          <div className="flex flex-wrap gap-3">
-            <Select value={filters.category ?? ''} onChange={(value) => updateFilter('category', value)} options={categories} label="Category" />
-            <Select value={filters.collegeId ?? ''} onChange={(value) => updateFilter('collegeId', value)} options={(catalog?.colleges ?? []).map((item) => ({ value: item.id, label: item.name ?? '' }))} label="College" />
-            <Select value={filters.branchId ?? ''} onChange={(value) => updateFilter('branchId', value)} options={filteredBranches.map((item) => ({ value: item.id, label: item.name ?? '' }))} label="Branch" />
-            <Select value={filters.sort ?? 'newest'} onChange={(value) => updateFilter('sort', value)} options={[{ value: 'newest', label: 'Newest' }, { value: 'title', label: 'Title' }]} label="Sort" />
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="w-[calc(50%-0.375rem)] sm:w-44">
+              <Select
+                hideLabel
+                label="Category"
+                value={filters.category ?? ''}
+                onChange={(value) => updateFilter('category', value)}
+                options={[{ value: '', label: 'All categories' }, ...categories]}
+              />
+            </div>
+            <div className="w-[calc(50%-0.375rem)] sm:w-44">
+              <Select
+                hideLabel
+                label="College"
+                value={filters.collegeId ?? ''}
+                onChange={(value) => updateFilter('collegeId', value)}
+                options={[
+                  { value: '', label: 'All colleges' },
+                  ...(catalog?.colleges ?? []).map((item) => ({ value: item.id, label: item.name ?? '' })),
+                ]}
+              />
+            </div>
+            <div className="w-[calc(50%-0.375rem)] sm:w-44">
+              <Select
+                hideLabel
+                label="Branch"
+                value={filters.branchId ?? ''}
+                onChange={(value) => updateFilter('branchId', value)}
+                options={[
+                  { value: '', label: 'All branches' },
+                  ...filteredBranches.map((item) => ({ value: item.id, label: item.name ?? '' })),
+                ]}
+              />
+            </div>
+            <div className="w-[calc(50%-0.375rem)] sm:w-40">
+              <Select
+                hideLabel
+                label="Sort"
+                value={filters.sort ?? 'newest'}
+                onChange={(value) => updateFilter('sort', value)}
+                options={[
+                  { value: 'newest', label: 'Newest first' },
+                  { value: 'title', label: 'Title A–Z' },
+                ]}
+              />
+            </div>
           </div>
         </div>
         <div className="mt-3 flex items-center gap-2 text-xs text-paper-faint"><SlidersHorizontal className="size-3.5" aria-hidden="true" /> Filters update from the approved resource library.</div>
@@ -115,10 +157,6 @@ const categories = [
   { value: 'study-material', label: 'Study Material' },
   { value: 'other', label: 'Other' },
 ]
-
-function Select({ value, onChange, options, label }: { value: string; onChange: (value: string) => void; options: Array<{ value: string; label: string }>; label: string }) {
-  return <label className="sr-only">{label}<select aria-label={label} value={value} onChange={(event) => onChange(event.target.value)} className="h-11 min-w-32 rounded-control border border-white/12 bg-white/4 px-3 text-sm text-paper"><option value="">All {label.toLowerCase()}s</option>{options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-}
 
 function EmptyState() {
   return <Card interactive={false} className="p-10 text-center"><h2 className="font-display text-xl font-semibold text-paper">No matching resources</h2><p className="mt-2 text-sm text-paper-dim">Try a different search or submit the resource you need.</p><Link to="/app/explore/submit" className="mt-5 inline-flex text-sm font-semibold text-sky hover:text-sky-bright">Submit a resource</Link></Card>

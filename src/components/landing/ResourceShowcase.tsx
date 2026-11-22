@@ -5,7 +5,7 @@ import { SectionHeading } from '@/components/ui/SectionHeading'
 import { Badge } from '@/components/ui/Badge'
 
 /**
- * Resource library showcase ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â the "proof" band of the landing page.
+ * Resource library showcase — the "proof" band of the landing page.
  */
 export function ResourceShowcase() {
   const featured = [
@@ -21,7 +21,7 @@ export function ResourceShowcase() {
           <SectionHeading
             eyebrow="Resource library"
             title="Real material, from your own college"
-            description="Every resource is scoped to a college, branch, semester and subject ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â with ratings, so you know what is worth opening first."
+            description="Every resource is scoped to a college, branch, semester and subject — with ratings, so you know what is worth opening first."
           />
         </Reveal>
 
@@ -29,7 +29,7 @@ export function ResourceShowcase() {
           {featured.map((r) => (
             <StaggerItem key={r.id}>
               <article className="group flex h-full flex-col overflow-hidden rounded-card border border-white/9 bg-ink-raised shadow-[0_1px_2px_rgba(0,0,0,0.45),0_16px_40px_rgba(0,0,0,0.3)] transition-[transform,border-color] duration-300 ease-out-expo hover:-translate-y-1 hover:border-sky/30 surface-lit">
-                {/* Cover ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â abstract, generated from the subject name (no external images) */}
+                {/* Cover — abstract, generated from the subject name (no external images) */}
                 <div className="relative grid h-36 place-items-center overflow-hidden border-b border-white/8 bg-ink">
                   <div
                     aria-hidden="true"

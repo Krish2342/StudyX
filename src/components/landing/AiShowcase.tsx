@@ -86,7 +86,7 @@ export function AiShowcase() {
           {[
             {
               title: 'Exam-ready answers',
-              body: 'Point-wise answers shaped the way markers award marks â€” 2, 4, 5, 7 or 10.',
+              body: 'Point-wise answers shaped the way markers award marks — 2, 4, 5, 7 or 10.',
               icon: Zap,
             },
             {

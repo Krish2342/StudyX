@@ -76,7 +76,7 @@ export function TopBar({ onOpenMobileNav }: TopBarProps) {
         </div>
       </div>
 
-      {/* Mobile search Ã¢â‚¬â€ revealed by the search button */}
+      {/* Mobile search — revealed by the search button */}
       <AnimatePresence initial={false}>
         {searchOpen && (
           <motion.div

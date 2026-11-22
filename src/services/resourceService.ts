@@ -199,7 +199,7 @@ export async function createResource(
     college_id: input.collegeId,
     branch_id: input.branchId,
     semester_id: input.semesterId,
-    subject_id: input.subjectId,
+    subject_id: input.subjectId || null,
     google_drive_url: input.googleDriveUrl.trim(),
     cover_image_url: input.coverImageUrl?.trim() || null,
     created_by: userId,

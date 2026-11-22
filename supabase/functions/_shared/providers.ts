@@ -61,3 +61,8 @@ export async function generateText(prompt: string): Promise<ProviderResult> {
   }
   throw new Error(errors.join(','))
 }
+
+/** True when at least one provider key is present in the function's environment. */
+export function providerConfigured(): boolean {
+  return Boolean(Deno.env.get('GEMINI_API_KEY') || Deno.env.get('GROQ_API_KEY'))
+}

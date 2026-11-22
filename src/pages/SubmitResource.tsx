@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ResourceForm } from '@/components/resources/ResourceForm'
 import { Card } from '@/components/ui/Card'
 import { useAuth } from '@/features/auth/useAuth'
+import { useToast } from '@/hooks/useToast'
 import { fetchAcademicCatalog, type CatalogOption } from '@/services/profileService'
 import { createResource } from '@/services/resourceService'
 import { supabase } from '@/lib/supabase'
@@ -11,6 +12,7 @@ import { supabase } from '@/lib/supabase'
 export function SubmitResource() {
   const navigate = useNavigate()
   const { user } = useAuth()
+  const { toast } = useToast()
   const [catalog, setCatalog] = useState<{ colleges: CatalogOption[]; branches: CatalogOption[]; semesters: CatalogOption[]; subjects: CatalogOption[] } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -25,6 +27,7 @@ export function SubmitResource() {
     setSubmitting(true)
     try {
       await createResource(supabase, user.id, input)
+      toast('Submitted for review. The admin will approve or reject it.', 'success')
       navigate('/app/study-space')
     } finally {
       setSubmitting(false)

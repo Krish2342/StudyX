@@ -6,7 +6,7 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 type Size = 'sm' | 'md' | 'lg'
 
 /**
- * Motion's button props rather than React's plain ButtonHTMLAttributes ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â
+ * Motion's button props rather than React's plain ButtonHTMLAttributes —
  * the two disagree about onAnimationStart, and Motion's version wins here.
  */
 export interface ButtonProps extends HTMLMotionProps<'button'> {

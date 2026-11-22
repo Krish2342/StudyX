@@ -1,9 +1,10 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { LogOut, Settings, User } from 'lucide-react'
+import { LogOut, Settings, ShieldCheck, User } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useToast } from '@/hooks/useToast'
 import { useAuth } from '@/features/auth/useAuth'
+import { useIsSuperAdmin } from '@/features/admin/auth/useIsSuperAdmin'
 
 export interface ProfileMenuProps {
   open: boolean
@@ -15,6 +16,7 @@ export function ProfileMenu({ open, onToggle, onClose }: ProfileMenuProps) {
   const navigate = useNavigate()
   const { toast } = useToast()
   const { user, profile, signOut } = useAuth()
+  const isSuperAdmin = useIsSuperAdmin()
   const displayName = profile?.full_name ?? user?.email ?? 'Student'
   const initials = displayName
     .split(/\s+/)
@@ -54,9 +56,22 @@ export function ProfileMenu({ open, onToggle, onClose }: ProfileMenuProps) {
               <p className="truncate text-xs text-paper-faint">{user?.email}</p>
               <p className="mt-1 truncate text-[11px] text-paper-dim">
                 {profile?.branch?.name ?? 'Profile setup required'}
-                {profile?.semester?.number ? ` Â· Sem ${profile.semester.number}` : ''}
+                {profile?.semester?.number ? ` · Sem ${profile.semester.number}` : ''}
               </p>
             </div>
+
+            {isSuperAdmin && (
+              <div className="border-b border-ink-hairline p-1.5">
+                <button
+                  type="button"
+                  onClick={() => go('/admin')}
+                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-paper transition-colors hover:bg-white/7"
+                >
+                  <ShieldCheck className="size-4 shrink-0 text-sky" aria-hidden="true" />
+                  Admin panel
+                </button>
+              </div>
+            )}
 
             <div className="p-1.5">
               <Item icon={User} label="My profile" onClick={() => go('/app/profile')} />

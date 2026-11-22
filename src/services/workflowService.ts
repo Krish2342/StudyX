@@ -18,6 +18,7 @@ export interface TicketRecord {
   message: string
   status: 'open' | 'in_progress' | 'resolved'
   created_at: string
+  replies: Array<{ id: string; message: string; created_at: string; sender_user_id: string }>
 }
 
 export interface DiscussionRecord {
@@ -48,6 +49,12 @@ export async function fetchRequests(client: SupabaseClient, userId: string): Pro
 }
 
 export async function createRequest(client: SupabaseClient, userId: string, input: { resourceType: string; description: string; message: string }): Promise<void> {
+  if (input.resourceType.trim().length < 2 || input.resourceType.trim().length > 80) {
+    throw new Error('Resource type must be between 2 and 80 characters.')
+  }
+  if (input.description.trim().length < 10 || input.description.trim().length > 5000) {
+    throw new Error('Request description must be between 10 and 5000 characters.')
+  }
   const { error } = await client.from('resource_requests').insert({
     user_id: userId,
     resource_type: input.resourceType.trim(),
@@ -58,7 +65,11 @@ export async function createRequest(client: SupabaseClient, userId: string, inpu
 }
 
 export async function fetchTickets(client: SupabaseClient, userId: string): Promise<TicketRecord[]> {
-  const { data, error } = await client.from('support_tickets').select('id, ticket_number, category, subject, message, status, created_at').eq('user_id', userId).order('created_at', { ascending: false })
+  const { data, error } = await client
+    .from('support_tickets')
+    .select('id, ticket_number, category, subject, message, status, created_at, replies:support_replies(id, message, created_at, sender_user_id)')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
   if (error) throw new Error(`Unable to load support tickets: ${error.message}`)
   return data ?? []
 }

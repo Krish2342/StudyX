@@ -3,7 +3,7 @@ import { FooterSocialLinks } from '@/components/landing/FooterSocialLinks'
 
 /*
  * Only pages that exist are listed here. Anything without a real destination
- * stays out of the footer until it is built â€” a footer full of links back to
+ * stays out of the footer until it is built — a footer full of links back to
  * the home page is worse than no link at all.
  */
 const columns = [
@@ -69,7 +69,7 @@ export function Footer() {
 
         <div className="mt-14 flex flex-col gap-3 border-t border-white/8 pt-7 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-paper-faint">
-            Â© {YEAR} StudyX. All rights reserved.
+            © {YEAR} StudyX. All rights reserved.
           </p>
           <p className="text-xs text-paper-faint">Made for college students.</p>
         </div>

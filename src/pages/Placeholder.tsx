@@ -10,7 +10,7 @@ export interface PlaceholderProps {
 
 /**
  * Honest holding page for a StudyX section that is not available yet.
- * Wording must stay product-facing â€” no build/milestone jargon on screen.
+ * Wording must stay product-facing — no build/milestone jargon on screen.
  */
 export function Placeholder({ title, description }: PlaceholderProps) {
   return (

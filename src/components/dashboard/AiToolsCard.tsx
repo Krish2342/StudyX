@@ -8,7 +8,7 @@ const iconMap: Record<string, typeof Brain> = {
   Languages,
 }
 
-/** AI Study Tools Ã¢â‚¬â€ a compact grid of the most-used tools. */
+/** AI Study Tools — a compact grid of the most-used tools. */
 export function AiToolsCard() {
   const featured = [
     { id: 'explain', name: 'Simple Explanation', icon: 'Lightbulb' },

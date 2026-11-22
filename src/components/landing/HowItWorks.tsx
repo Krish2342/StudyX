@@ -5,7 +5,7 @@ const steps = [
   {
     step: '01',
     title: 'Find',
-    body: 'Search across notes, books, papers and question banks â€” filtered to your own college, branch and semester.',
+    body: 'Search across notes, books, papers and question banks — filtered to your own college, branch and semester.',
   },
   {
     step: '02',
@@ -20,7 +20,7 @@ const steps = [
   {
     step: '04',
     title: 'Share',
-    body: 'Submit your own material once. It reaches the students who actually need it â€” never as a raw link.',
+    body: 'Submit your own material once. It reaches the students who actually need it — never as a raw link.',
   },
 ]
 
@@ -33,7 +33,7 @@ export function HowItWorks() {
           <SectionHeading
             eyebrow="How StudyX works"
             title="Four steps from stuck to prepared"
-            description="The same loop every semester â€” without hunting through five group chats for one PDF."
+            description="The same loop every semester — without hunting through five group chats for one PDF."
           />
         </Reveal>
 

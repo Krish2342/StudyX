@@ -81,14 +81,87 @@ function Queue({ section }: { section: string }) {
   const labels: Record<string, string> = { requests: 'Resource requests', community: 'Community moderation', support: 'Support center', referrals: 'Referral management', notifications: 'Admin notifications' }
   const table = section === 'requests' ? 'resource_requests' : section === 'community' ? 'community_reports' : section === 'support' ? 'support_tickets' : section === 'referrals' ? 'referral_events' : 'notifications'
   const [rows, setRows] = useState<Array<Record<string, unknown>>>([])
-  useEffect(() => { if (!supabase) return; void supabase.from(table).select('*').order('created_at', { ascending: false }).limit(50).then(({ data }) => setRows((data ?? []) as Array<Record<string, unknown>>)) }, [table])
+  const [feedback, setFeedback] = useState<Record<string, string>>({})
+  const [queueError, setQueueError] = useState<string | null>(null)
+  useEffect(() => {
+    if (!supabase) return
+    setQueueError(null)
+    let query = supabase.from(table).select('*').order('created_at', { ascending: false }).limit(50)
+    if (section === 'requests') query = query.eq('status', 'pending')
+    void query.then(({ data, error }) => {
+      if (error) setQueueError(error.message)
+      setRows((data ?? []) as Array<Record<string, unknown>>)
+    })
+  }, [section, table])
   async function updateStatus(id: string, status: string) {
     if (!supabase) return
+    setQueueError(null)
+    if (section === 'requests') {
+      const note = feedback[id]?.trim() ?? ''
+      if (note.length < 5) {
+        setQueueError('Add feedback of at least 5 characters before resolving this request.')
+        return
+      }
+      const { error } = await supabase.rpc('admin_review_resource_request', {
+        p_request_id: id,
+        p_status: status,
+        p_admin_note: note,
+      })
+      if (error) setQueueError(error.message)
+      else setRows((current) => current.filter((row) => row.id !== id))
+      return
+    }
+    if (section === 'support') {
+      const reply = feedback[id]?.trim() ?? ''
+      if (reply.length < 5) {
+        setQueueError('Add a reply of at least 5 characters before updating this ticket.')
+        return
+      }
+      const { error } = await supabase.rpc('admin_reply_support_ticket', {
+        p_ticket_id: id,
+        p_status: status,
+        p_reply: reply,
+      })
+      if (error) setQueueError(error.message)
+      else setRows((current) => current.map((row) => row.id === id ? { ...row, status } : row))
+      return
+    }
     const { error } = await supabase.from(table).update({ status }).eq('id', id)
     if (!error) setRows((current) => current.map((row) => row.id === id ? { ...row, status } : row))
+    else setQueueError(error.message)
   }
   const statusOptions = section === 'requests' ? ['pending', 'added', 'not_available'] : section === 'support' ? ['open', 'in_progress', 'resolved'] : section === 'community' ? ['open', 'reviewing', 'resolved', 'dismissed'] : section === 'referrals' ? ['pending', 'qualified', 'rejected', 'rewarded'] : []
-  return <Frame title={labels[section] || 'Admin queue'} description="Review live records using the database-backed moderation and workflow queue. Status changes are protected by admin row-level security."><div className="grid gap-3">{rows.map((row) => <Card key={String(row.id)} interactive={false} className="p-5"><div className="flex flex-wrap justify-between gap-2"><p className="font-medium text-paper">{String(row.subject || row.title || row.reason || row.resource_type || row.type || 'Queue item')}</p>{statusOptions.length ? <select aria-label="Update status" value={String(row.status || '')} onChange={(event) => void updateStatus(String(row.id), event.target.value)} className="rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-xs text-paper"><option value="">Select status</option>{statusOptions.map((option) => <option key={option} value={option}>{option.replace('_', ' ')}</option>)}</select> : <span className="text-xs text-paper-faint">{String(row.status || 'unread')}</span>}</div><p className="mt-2 text-sm text-paper-dim">{String(row.message || row.details || row.request_description || row.body || '')}</p></Card>)}</div>{!rows.length && <Card interactive={false} className="p-8 text-center"><ShieldAlert className="mx-auto size-6 text-admin-accent" /><p className="mt-3 text-sm text-paper-dim">No records are currently waiting for admin attention.</p></Card>}</Frame>
+  return <Frame title={labels[section] || 'Admin queue'} description="Review live records using the database-backed moderation and workflow queue. Status changes are protected by admin row-level security.">{queueError && <ErrorText text={queueError} />}<div className="grid gap-3">{rows.map((row) => {
+    const id = String(row.id)
+    return <Card key={id} interactive={false} className="p-5">
+      <div className="flex flex-wrap justify-between gap-2">
+        <p className="font-medium text-paper">{String(row.subject || row.title || row.reason || row.resource_type || row.type || 'Queue item')}</p>
+        {section === 'requests'
+          ? <span className="text-xs capitalize text-admin-accent">Pending</span>
+          : statusOptions.length
+            ? <select aria-label="Update status" value={String(row.status || '')} onChange={(event) => void updateStatus(id, event.target.value)} className="rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-xs text-paper"><option value="">Select status</option>{statusOptions.map((option) => <option key={option} value={option}>{option.replace('_', ' ')}</option>)}</select>
+            : <span className="text-xs text-paper-faint">{String(row.status || 'unread')}</span>}
+      </div>
+      <p className="mt-2 text-sm text-paper-dim">{String(row.message || row.details || row.request_description || row.body || '')}</p>
+      {section === 'requests' && <div className="mt-4 grid gap-3 rounded-lg border border-white/8 bg-white/3 p-4">
+        <label className="text-xs font-medium text-paper-dim">Admin feedback (required)
+          <textarea value={feedback[id] ?? ''} onChange={(event) => setFeedback((current) => ({ ...current, [id]: event.target.value }))} rows={3} maxLength={2000} placeholder="Explain what was added or why it is unavailable" className="mt-1 w-full rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-paper placeholder:text-paper-faint focus:border-admin-accent focus:outline-none" />
+        </label>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" onClick={() => void updateStatus(id, 'added')} icon={<Check className="size-4" />}>Mark as added</Button>
+          <Button size="sm" variant="danger" onClick={() => void updateStatus(id, 'not_available')} icon={<ShieldAlert className="size-4" />}>Not available</Button>
+        </div>
+      </div>}
+      {section === 'support' && <div className="mt-4 grid gap-3 rounded-lg border border-white/8 bg-white/3 p-4">
+        <label className="text-xs font-medium text-paper-dim">Reply to student (required)
+          <textarea value={feedback[id] ?? ''} onChange={(event) => setFeedback((current) => ({ ...current, [id]: event.target.value }))} rows={3} maxLength={5000} placeholder="Write the admin response" className="mt-1 w-full rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-paper placeholder:text-paper-faint focus:border-admin-accent focus:outline-none" />
+        </label>
+        <div className="flex flex-wrap gap-2">
+          {['open', 'in_progress', 'resolved'].map((option) => <Button key={option} size="sm" variant={String(row.status) === option ? 'primary' : 'secondary'} onClick={() => void updateStatus(id, option)}>{option.replace('_', ' ')}</Button>)}
+        </div>
+      </div>}
+    </Card>
+  })}</div>{!rows.length && <Card interactive={false} className="p-8 text-center"><ShieldAlert className="mx-auto size-6 text-admin-accent" /><p className="mt-3 text-sm text-paper-dim">{section === 'requests' ? 'No pending resource requests.' : 'No records are currently waiting for admin attention.'}</p></Card>}</Frame>
 }
 
 function ErrorText({ text }: { text: string }) {

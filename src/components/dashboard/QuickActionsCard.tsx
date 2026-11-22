@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/Card'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
 import { motion } from 'motion/react'
 
-/** Four one-tap shortcuts Ã¢â‚¬â€ the "Quick actions" bento tile. */
+/** Four one-tap shortcuts — the "Quick actions" bento tile. */
 export function QuickActionsCard({ className = '' }: { className?: string }) {
   const reduced = useReducedMotion()
 

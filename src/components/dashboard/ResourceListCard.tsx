@@ -51,9 +51,9 @@ export function ResourceListCard({ title, resources, actionLabel, actionTo, clas
                 <span className="block truncate text-sm font-medium text-paper">{r.title}</span>
                 <span className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-paper-faint">
                   <RatingBadge value={r.rating} />
-                  <span aria-hidden="true">Ã‚Â·</span>
+                  <span aria-hidden="true">·</span>
                   <span>{r.subject}</span>
-                  <span aria-hidden="true">Ã‚Â·</span>
+                  <span aria-hidden="true">·</span>
                   <span className="inline-flex items-center gap-1">
                     <Download className="size-3" aria-hidden="true" />
                     {r.downloads.toLocaleString()}

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { AlertTriangle, ArrowLeft, Eye, EyeOff, Lock, LogIn, Mail, RefreshCw, ShieldCheck } from 'lucide-react'
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
@@ -7,6 +7,18 @@ import { AdminAuthProvider } from '@/features/admin/auth/AdminAuthProvider'
 import { useAdminAuth } from '@/features/admin/auth/adminAuthContext'
 
 export function AdminRoute() {
+  // Keep the admin console out of search results even though robots.txt also
+  // disallows it — a stray backlink should never surface this in Google.
+  useEffect(() => {
+    const meta = document.createElement('meta')
+    meta.name = 'robots'
+    meta.content = 'noindex, nofollow, noarchive'
+    document.head.appendChild(meta)
+    return () => {
+      meta.remove()
+    }
+  }, [])
+
   return (
     <AdminAuthProvider>
       <AdminAccess />

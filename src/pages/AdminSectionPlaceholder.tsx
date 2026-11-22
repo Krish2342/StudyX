@@ -13,14 +13,14 @@ export function AdminSectionPlaceholder({ item }: { item: AdminNavItem }) {
           <LockKeyhole className="size-6" aria-hidden="true" />
         </span>
         <p className="mt-6 text-xs font-semibold tracking-[0.16em] text-admin-accent uppercase">
-          Planned section Â· Milestone {item.phase}
+          Planned section · Milestone {item.phase}
         </p>
         <h1 className="mt-3 font-display text-3xl font-semibold text-paper">{item.label}</h1>
         <p className="mt-3 text-sm leading-6 text-paper-dim">{item.blurb}</p>
         <div className="mt-6 rounded-xl border border-white/8 bg-white/3 px-5 py-4 text-left">
           <p className="text-xs font-semibold tracking-wide text-paper uppercase">Planned capabilities</p>
           <ul className="mt-3 flex flex-col gap-2 text-sm leading-6 text-paper-dim">
-            {item.deliverables.map((deliverable) => <li key={deliverable}>â€¢ {deliverable}</li>)}
+            {item.deliverables.map((deliverable) => <li key={deliverable}>• {deliverable}</li>)}
           </ul>
         </div>
         <div className="mt-8 flex flex-wrap justify-center gap-3">

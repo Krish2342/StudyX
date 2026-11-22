@@ -31,9 +31,9 @@ export function ResourceCard({
         </p>
         <div className="mt-4 flex flex-wrap gap-2 text-xs text-paper-faint">
           <span>{resource.college?.name ?? 'College'}</span>
-          <span aria-hidden="true">Ãƒâ€šÃ‚Â·</span>
+          <span aria-hidden="true">·</span>
           <span>{resource.subject?.name ?? 'Subject'}</span>
-          <span aria-hidden="true">Ãƒâ€šÃ‚Â·</span>
+          <span aria-hidden="true">·</span>
           <span>{resource.semester?.label ?? 'Semester'}</span>
         </div>
         <div className="mt-auto flex items-center justify-between gap-3 pt-5">

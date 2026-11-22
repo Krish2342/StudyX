@@ -7,7 +7,7 @@ import { useAuth } from '@/features/auth/useAuth'
 import { supabase } from '@/lib/supabase'
 import { fetchRequests, type RequestRecord } from '@/services/workflowService'
 
-/** "My Requests" Ã¢â‚¬â€ what the student asked the community for. */
+/** "My Requests" — what the student asked the community for. */
 export function RequestsCard({ className = '' }: { className?: string }) {
   const { user } = useAuth()
   const [requests, setRequests] = useState<RequestRecord[]>([])
@@ -34,7 +34,7 @@ export function RequestsCard({ className = '' }: { className?: string }) {
                 <span className="mt-1 flex items-center gap-1.5 text-[11px] text-paper-faint">
                   <Clock className="size-3" aria-hidden="true" />
                   {new Date(req.created_at).toLocaleDateString()}
-                  <span aria-hidden="true">Ã‚Â·</span>
+                  <span aria-hidden="true">·</span>
                   {req.resource_type}
                 </span>
               </span>

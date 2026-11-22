@@ -6,7 +6,7 @@ import { useAuth } from '@/features/auth/useAuth'
 import { supabase } from '@/lib/supabase'
 import { fetchSavedResources, type ResourceRecord } from '@/services/resourceService'
 
-/** "Continue Studying" â€” progress bars for in-flight topics. */
+/** "Continue Studying" — progress bars for in-flight topics. */
 export function ContinueCard() {
   const { user } = useAuth()
   const [items, setItems] = useState<ResourceRecord[]>([])

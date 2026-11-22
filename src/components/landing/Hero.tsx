@@ -14,7 +14,7 @@ export function Hero() {
 
   return (
     <section className="relative overflow-hidden">
-      {/* Soft blue wash behind the headline â€” the only gradient in the hero */}
+      {/* Soft blue wash behind the headline — the only gradient in the hero */}
       <div className="glow-sky pointer-events-none absolute inset-x-0 top-0 h-130" aria-hidden="true" />
       <div
         className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.028)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.028)_1px,transparent_1px)] bg-size-[64px_64px] mask-[radial-gradient(ellipse_70%_60%_at_50%_20%,#000,transparent)]"
@@ -42,7 +42,7 @@ export function Hero() {
           <Reveal delay={0.16}>
             <p className="max-w-xl text-lg leading-8 text-paper-dim">
               StudyX brings your notes, previous papers and AI study tools into one dark, focused
-              workspace â€” so you spend less time searching and more time learning.
+              workspace — so you spend less time searching and more time learning.
             </p>
           </Reveal>
 
@@ -77,7 +77,7 @@ export function Hero() {
             style={{ transformStyle: 'preserve-3d' }}
             className="relative mx-auto w-full max-w-lg rounded-[1.4rem] border border-white/12 bg-ink-raised p-4 shadow-[0_2px_4px_rgba(0,0,0,0.5),0_40px_80px_-20px_rgba(0,0,0,0.8)] surface-lit"
           >
-            {/* Floating search chip â€” sits "in front" of the panel */}
+            {/* Floating search chip — sits "in front" of the panel */}
             <motion.div
               style={{ transform: 'translateZ(48px)' }}
               initial={reduced ? false : { opacity: 0, y: 10 }}
@@ -102,8 +102,8 @@ export function Hero() {
               <ul className="flex flex-col gap-2.5">
                 {[
                   ['Exam Ready Answer Generator', 'Process scheduling, 5 marks'],
-                  ['Quiz Generator', 'Deadlocks â€” 10 questions'],
-                  ['Summary Generator', 'Unit 3 â†’ 1 revision page'],
+                  ['Quiz Generator', 'Deadlocks — 10 questions'],
+                  ['Summary Generator', 'Unit 3 → 1 revision page'],
                 ].map(([title, meta], i) => (
                   <motion.li
                     key={title}
@@ -124,7 +124,7 @@ export function Hero() {
               </ul>
 
               <div className="mt-3.5 flex items-center justify-between rounded-lg border border-sky/25 bg-sky-wash px-3 py-2.5">
-                <span className="text-[12px] font-medium text-sky">Generating study planâ€¦</span>
+                <span className="text-[12px] font-medium text-sky">Generating study plan…</span>
                 <span className="flex gap-1" aria-hidden="true">
                   {[0, 1, 2].map((d) => (
                     <motion.span

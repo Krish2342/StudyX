@@ -14,7 +14,7 @@ export interface AdminQuickSearchProps {
 /**
  * Jump to any section by name.
  *
- * Phase 1 searches the navigation itself ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â genuinely useful, and it needs no
+ * Phase 1 searches the navigation itself — genuinely useful, and it needs no
  * database. Record-level search (resources, students, tickets) joins it once
  * those tables exist.
  */
@@ -107,7 +107,7 @@ export function AdminQuickSearch({ open, onClose }: AdminQuickSearchProps) {
                 setQuery(event.target.value)
                 setCursor(0)
               }}
-              placeholder="Search sections ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â resources, students, ticketsÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦"
+              placeholder="Search sections — resources, students, tickets…"
               aria-label="Search admin sections"
               className="h-13 w-full bg-transparent text-[15px] text-paper outline-none placeholder:text-paper-faint"
             />
@@ -119,7 +119,7 @@ export function AdminQuickSearch({ open, onClose }: AdminQuickSearchProps) {
           <ul className="max-h-[52vh] overflow-y-auto p-2" role="listbox" aria-label="Sections">
             {results.length === 0 && (
               <li className="px-3 py-8 text-center">
-                <p className="text-sm text-paper-dim">No section matches ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ{query}ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â.</p>
+                <p className="text-sm text-paper-dim">No section matches “{query}”.</p>
                 <button
                   type="button"
                   onClick={() => setQuery('')}
