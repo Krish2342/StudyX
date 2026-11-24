@@ -3,8 +3,9 @@
 An AI-powered study platform for college students. Find notes, books and previous year papers,
 understand hard topics, and prepare for exams — in one focused dark workspace.
 
-This repository is **Stage 1: frontend only**. There is no backend, no database and no authentication
-yet, so nothing is saved to a server.
+The frontend is connected to Supabase Auth, PostgreSQL workflows, and protected Edge Functions when
+the project environment is configured. AI provider keys remain server-side; local development can
+still run without those services, but authenticated data and AI generation will be unavailable.
 
 ## Tech stack
 
@@ -74,14 +75,31 @@ Two rules keep the code replaceable later:
 | --- | --- |
 | `/` | Landing page |
 | `/app` | Student dashboard |
-| `/app/explore`, `/app/saved`, `/app/ai`, `/app/study-space`, `/app/community`, `/app/requests`, `/app/support`, `/app/notifications`, `/app/profile`, `/app/settings` | "Not yet available" holding pages |
+| `/app/explore`, `/app/saved`, `/app/ai`, `/app/study-space`, `/app/community`, `/app/requests`, `/app/support`, `/app/notifications`, `/app/profile`, `/app/settings` | Student application features |
 | anything else | 404 page |
 
 ## Deploying
 
 See **[DEPLOY.md](./DEPLOY.md)** for step-by-step Vercel instructions.
 
-## Notes for Stage 2
+## AI tools
+
+`/app/ai` provides assignment generation, exam and knowledge answers, translation, PDF text
+translation, quizzes, flashcards, simple explanations, study plans, previous-paper analysis,
+weak-topic detection, summaries, and practice-question generation. Results are private to the
+authenticated student and can be reopened, renamed, copied, or deleted.
+
+The AI Edge Function requires at least one of `GEMINI_API_KEY` or `GROQ_API_KEY` configured as a
+Supabase Function Secret. The browser never receives provider keys. Apply the AI tools migration
+before using history rename or delete:
+
+```powershell
+cd C:\NoteShareWebsite
+supabase db push
+supabase functions deploy ai-generate
+```
+
+## Notes for future backend work
 
 - `src/services/adapter.ts` defines the `StudyXAdapter` interface. `demoAdapter` implements it with
   hardcoded data today; an `apiAdapter` will implement the same interface later, and no component

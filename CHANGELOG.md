@@ -2,6 +2,18 @@
 
 All notable changes to StudyX. Newest first.
 
+## 2026-11-24 — Complete AI study tools
+
+### Added
+- Added server-side prompts and validation for assignment, exam answer, knowledge answer, translation, PDF text translation, quiz, flashcard, simple explanation, study plan, previous-paper analysis, weak-topic detection, summary, and question-generation tools.
+- Added browser PDF text extraction with a 10 MB limit; extracted text stays in the browser until the student submits it.
+- Added private AI history browsing, reopening, renaming, deleting, and copy-to-clipboard actions.
+- Added database support for AI history titles and owner-only update/delete policies.
+
+### Notes
+- AI generation requires a configured Gemini or Groq Supabase Function Secret.
+- Generated answers are study assistance and must be reviewed against course material.
+
 ## 2026-11-18 — Production data cleanup
 
 ### Changed

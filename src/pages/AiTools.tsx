@@ -1,59 +1,105 @@
-import { useEffect, useState } from 'react'
-import { ArrowRightLeft, Languages, Sparkles } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
-import { Textarea } from '@/components/ui/Input'
-import { Select } from '@/components/ui/Select'
+import { Badge } from '@/components/ui/Badge'
+import { AiHistoryPanel } from '@/components/ai/AiHistoryPanel'
+import { AiToolWorkspace } from '@/components/ai/AiToolWorkspace'
+import {
+  AI_TOOLS,
+  checkAiAvailability,
+  deleteAiHistory,
+  fetchAiHistory,
+  generateAiText,
+  renameAiHistory,
+  type AiHistoryItem,
+} from '@/services/aiService'
 import { useAuth } from '@/features/auth/useAuth'
-import { checkAiAvailability, generateAiText, type AiAvailability, type AiTool } from '@/services/aiService'
+import { useToast } from '@/hooks/useToast'
 import { supabase } from '@/lib/supabase'
+import { extractPdfText } from '@/services/pdfText'
+
+const GROUPS = ['Generate', 'Understand', 'Prepare'] as const
 
 export function AiTools() {
   const { user } = useAuth()
-  const [tool, setTool] = useState<AiTool>('translate')
+  const { toast } = useToast()
+  const [toolId, setToolId] = useState(AI_TOOLS[0].id)
   const [input, setInput] = useState('')
+  const [options, setOptions] = useState<Record<string, string>>(
+    Object.fromEntries(AI_TOOLS[0].options.map((option) => [option.key, option.values[0]])),
+  )
   const [sourceLanguage, setSourceLanguage] = useState('English')
   const [targetLanguage, setTargetLanguage] = useState('Hindi')
+  const [pdfFileName, setPdfFileName] = useState('')
   const [answer, setAnswer] = useState('')
   const [provider, setProvider] = useState('')
   const [busy, setBusy] = useState(false)
+  const [historyBusyId, setHistoryBusyId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [availability, setAvailability] = useState<AiAvailability | null>(null)
+  const [ready, setReady] = useState(false)
+  const [history, setHistory] = useState<AiHistoryItem[]>([])
+  const definition = useMemo(() => AI_TOOLS.find((item) => item.id === toolId) ?? AI_TOOLS[0], [toolId])
 
   useEffect(() => {
     let active = true
-    void checkAiAvailability(supabase).then((next) => {
-      if (active) setAvailability(next)
-    })
-    return () => {
-      active = false
-    }
+    if (!supabase || !user) return
+    void Promise.all([checkAiAvailability(supabase), fetchAiHistory(supabase, user.id)])
+      .then(([availability, items]) => {
+        if (!active) return
+        setReady(availability.ready)
+        setHistory(items)
+      })
+      .catch((reason: unknown) => {
+        if (active) setError(reason instanceof Error ? reason.message : 'Unable to load AI tools.')
+      })
+    return () => { active = false }
   }, [user])
 
-  // Translation runs on keyless public services, so it never depends on the
-  // edge function. Explanations stay disabled until the server reports that a
-  // provider is configured — no reason to let someone type and then fail.
-  const explainReady = availability?.explain === true
-  const explainBlocked = tool === 'explain' && availability !== null && !explainReady
+  function chooseTool(nextId: typeof toolId) {
+    const next = AI_TOOLS.find((item) => item.id === nextId) ?? AI_TOOLS[0]
+    setToolId(next.id)
+    setOptions(Object.fromEntries(next.options.map((option) => [option.key, option.values[0]])))
+    setInput('')
+    setAnswer('')
+    setProvider('')
+    setPdfFileName('')
+    setError(null)
+  }
 
-  function handleSwapLanguages() {
-    setSourceLanguage(targetLanguage)
-    setTargetLanguage(sourceLanguage)
+  async function handlePdfFile(file: File) {
+    setError(null)
+    setBusy(true)
+    try {
+      setInput(await extractPdfText(file))
+      setPdfFileName(file.name)
+      toast('PDF text extracted. Review it before generating a translation.', 'success')
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Unable to read this PDF.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function submit() {
+    if (!supabase) {
+      setError('AI tools need a connected account before they can run.')
+      return
+    }
     setBusy(true)
     setError(null)
     setAnswer('')
     try {
       const result = await generateAiText(supabase, {
-        tool,
+        tool: definition.id,
         input: input.trim(),
         sourceLanguage,
         targetLanguage,
+        options: { ...options, title: definition.name },
       })
       setAnswer(result.text)
       setProvider(result.provider)
+      const items = await fetchAiHistory(supabase, user?.id ?? '')
+      setHistory(items)
+      toast('Result generated and saved to your private history.', 'success')
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Unable to generate an answer.')
     } finally {
@@ -61,132 +107,95 @@ export function AiTools() {
     }
   }
 
+  async function copyAnswer() {
+    if (!answer) return
+    try {
+      await navigator.clipboard.writeText(answer)
+      toast('Result copied to your clipboard.', 'success')
+    } catch {
+      toast('Copy was blocked by the browser. Select the result and copy it manually.', 'error')
+    }
+  }
+
+  async function handleRename(id: string, title: string) {
+    if (!supabase || !user) return
+    setHistoryBusyId(id)
+    try {
+      await renameAiHistory(supabase, user.id, id, title)
+      setHistory((items) => items.map((item) => item.id === id ? { ...item, title: title.trim() || 'AI result' } : item))
+      toast('History title updated.', 'success')
+    } catch (reason) {
+      toast(reason instanceof Error ? reason.message : 'Unable to rename history.', 'error')
+    } finally {
+      setHistoryBusyId(null)
+    }
+  }
+
+  async function handleDelete(id: string) {
+    if (!supabase || !user || !window.confirm('Delete this AI result from your private history?')) return
+    setHistoryBusyId(id)
+    try {
+      await deleteAiHistory(supabase, user.id, id)
+      setHistory((items) => items.filter((item) => item.id !== id))
+      toast('AI result deleted.', 'success')
+    } catch (reason) {
+      toast(reason instanceof Error ? reason.message : 'Unable to delete history.', 'error')
+    } finally {
+      setHistoryBusyId(null)
+    }
+  }
+
   return (
-    <div className="mx-auto grid max-w-5xl gap-8">
+    <div className="mx-auto flex max-w-6xl flex-col gap-8">
       <header>
-        <p className="text-xs font-semibold tracking-[0.16em] text-sky uppercase">AI study tools</p>
-        <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-paper sm:text-4xl">
-          Understand more, faster
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-paper-dim">
-          Translate study material between Indian languages instantly, or get a focused explanation of an academic topic.
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-xs font-semibold tracking-[0.16em] text-sky uppercase">AI study tools</p>
+          <Badge tone={ready ? 'success' : 'warning'} dot>{ready ? 'Ready' : 'Needs configuration'}</Badge>
+        </div>
+        <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-paper sm:text-4xl">Study with more clarity</h1>
+        <p className="mt-2 max-w-3xl text-sm leading-6 text-paper-dim">
+          Generate study material, understand difficult topics, prepare for exams, and translate your notes. Results are saved to your private history.
         </p>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
-        <Card interactive={false} className="p-6">
-          <div className="flex gap-2">
-            <Button
-              variant={tool === 'translate' ? 'primary' : 'secondary'}
-              icon={<Languages className="size-4" />}
-              onClick={() => {
-                setTool('translate')
-                setError(null)
-              }}
-            >
-              Translate
-            </Button>
-            <Button
-              variant={tool === 'explain' ? 'primary' : 'secondary'}
-              icon={<Sparkles className="size-4" />}
-              onClick={() => {
-                setTool('explain')
-                setError(null)
-              }}
-            >
-              Explain
-            </Button>
-          </div>
-
-          {explainBlocked && (
-            <p className="mt-5 rounded-control border border-white/12 bg-white/4 px-4 py-3 text-sm leading-6 text-paper-dim">
-              AI explanations are not available yet. They switch on automatically once an AI provider is connected to StudyX. Translation works now.
-            </p>
-          )}
-
-          <div className="mt-6 grid gap-4">
-            {tool === 'translate' && (
-              <div className="flex items-center gap-2">
-                <div className="flex-1">
-                  <Select
-                    label="From"
-                    value={sourceLanguage}
-                    onChange={setSourceLanguage}
-                    options={LANGUAGE_OPTIONS}
-                  />
-                </div>
-                <div className="pt-6">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="p-2.5"
-                    aria-label="Swap source and target languages"
-                    onClick={handleSwapLanguages}
-                  >
-                    <ArrowRightLeft className="size-4" />
-                  </Button>
-                </div>
-                <div className="flex-1">
-                  <Select
-                    label="To"
-                    value={targetLanguage}
-                    onChange={setTargetLanguage}
-                    options={LANGUAGE_OPTIONS}
-                  />
-                </div>
-              </div>
-            )}
-
-            <Textarea
-              label={tool === 'explain' ? 'What should StudyX explain?' : 'Text to translate'}
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-              maxLength={4000}
-              placeholder={
-                tool === 'explain'
-                  ? 'Example: Explain deadlock in operating systems with real-world examples.'
-                  : 'Type or paste the student text you want translated...'
-              }
-            />
-
-            <p className="text-xs text-paper-faint">
-              {input.length}/4000 characters
-              {tool === 'explain' ? ' · 20 explanations per day' : ''}
-            </p>
-
-            <Button onClick={() => void submit()} disabled={busy || input.trim().length < 3 || explainBlocked}>
-              {busy ? 'Working…' : tool === 'explain' ? 'Explain this topic' : 'Translate text'}
-            </Button>
-
-            {error && (
-              <p className="rounded-xl border border-sky/30 bg-sky-wash px-4 py-3 text-sm text-sky" role="alert">
-                {error}
-              </p>
-            )}
-          </div>
-        </Card>
-
-        <Card interactive={false} className="min-h-72 p-6">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="font-display text-xl font-semibold text-paper">Your answer</h2>
-            {provider && <span className="text-xs text-paper-faint">Provider: {provider}</span>}
-          </div>
-
-          {answer ? (
-            <div className="mt-5 whitespace-pre-wrap text-sm leading-7 text-paper-dim">{answer}</div>
-          ) : (
-            <p className="mt-5 text-sm leading-6 text-paper-faint">
-              Your result will appear here after a successful request.
-            </p>
-          )}
-        </Card>
+      <div className="grid gap-3">
+        {GROUPS.map((group) => (
+          <section key={group} aria-labelledby={`${group}-tools`}>
+            <h2 id={`${group}-tools`} className="mb-2 text-xs font-semibold tracking-[0.14em] text-paper-faint uppercase">{group}</h2>
+            <div className="flex gap-2 overflow-x-auto pb-2">
+              {AI_TOOLS.filter((item) => item.group === group).map((item) => (
+                <Button key={item.id} size="sm" variant={item.id === toolId ? 'primary' : 'secondary'} onClick={() => chooseTool(item.id)}>
+                  {item.name}
+                </Button>
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
+
+      <AiToolWorkspace
+        definition={definition}
+        values={options}
+        input={input}
+        sourceLanguage={sourceLanguage}
+        targetLanguage={targetLanguage}
+        answer={answer}
+        provider={provider}
+        busy={busy}
+        ready={ready}
+        error={error}
+        onInput={setInput}
+        onOption={(key, value) => setOptions((current) => ({ ...current, [key]: value }))}
+        onSourceLanguage={setSourceLanguage}
+        onTargetLanguage={setTargetLanguage}
+        onPdfFile={(file) => void handlePdfFile(file)}
+        pdfFileName={pdfFileName}
+        onSubmit={() => void submit()}
+        onCopy={() => void copyAnswer()}
+      />
+
+      <AiHistoryPanel items={history} busyId={historyBusyId} onRename={(id, title) => void handleRename(id, title)} onDelete={(id) => void handleDelete(id)} onOpen={(item) => { setAnswer(item.output_text ?? ''); setProvider(item.provider ?? '') }} />
+      <p className="text-xs leading-5 text-paper-faint">AI output can contain mistakes. Review generated material against your course notes before submitting or studying from it.</p>
     </div>
   )
 }
-
-const LANGUAGE_OPTIONS = ['English', 'Hindi', 'Gujarati', 'Marathi', 'Bengali'].map((language) => ({
-  value: language,
-  label: language,
-}))
