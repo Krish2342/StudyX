@@ -96,8 +96,9 @@ export function Onboarding() {
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!supabase || !user) return
-    if (isOtherSelected) {
-      setErrorMessage('Please use the form below to request your college, or select a listed college.')
+    // Hard guard: never send 'other' or any non-UUID value to Supabase
+    if (isOtherSelected || collegeId === 'other' || !collegeId.match(/^[0-9a-f-]{36}$/i)) {
+      setErrorMessage("Please select a listed college, or use the form below to request yours.")
       return
     }
     if (!collegeId || !branchId || !semesterId) {

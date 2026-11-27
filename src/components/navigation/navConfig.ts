@@ -10,7 +10,7 @@ import {
   MessageSquare,
   Search,
   Settings,
-  Sparkles,
+  // Sparkles, // AI Tools temporarily hidden — re-enable in Stage 2
   User,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -27,7 +27,8 @@ export interface NavItem {
 export const sidebarItems: NavItem[] = [
   { label: 'Dashboard', path: '/app', icon: LayoutDashboard },
   { label: 'Explore', path: '/app/explore', icon: Compass },
-  { label: 'AI Tools', path: '/app/ai', icon: Sparkles },
+  // AI Tools temporarily hidden — will be re-enabled in Stage 2
+  // { label: 'AI Tools', path: '/app/ai', icon: Sparkles },
   { label: 'Saved', path: '/app/saved', icon: Bookmark },
   { label: 'My Study Space', path: '/app/study-space', icon: GraduationCap },
   { label: 'Community', path: '/app/community', icon: MessageSquare },
@@ -44,7 +45,8 @@ export const sidebarFooterItems: NavItem[] = [
 export const bottomNavItems: NavItem[] = [
   { label: 'Home', path: '/app', icon: Home },
   { label: 'Search', path: '/app/explore', icon: Search },
-  { label: 'AI', path: '/app/ai', icon: Sparkles },
+  // AI Tools temporarily hidden — will be re-enabled in Stage 2
+  // { label: 'AI', path: '/app/ai', icon: Sparkles },
   { label: 'Saved', path: '/app/saved', icon: Bookmark },
   { label: 'Profile', path: '/app/profile', icon: User },
 ]
@@ -58,7 +60,8 @@ export interface QuickAction {
 
 export const quickActions: QuickAction[] = [
   { label: 'Explore notes', hint: 'Browse your college library', icon: Compass, path: '/app/explore' },
-  { label: 'Generate study plan', hint: 'Day-by-day up to exam day', icon: Sparkles, path: '/app/ai' },
+  // AI Tools quick action temporarily hidden
+  // { label: 'Generate study plan', hint: 'Day-by-day up to exam day', icon: Sparkles, path: '/app/ai' },
   { label: 'Ask the community', hint: 'Get answers from seniors', icon: MessageSquare, path: '/app/community' },
   { label: 'Request a resource', hint: 'Ask for missing material', icon: Bell, path: '/app/requests' },
 ]
