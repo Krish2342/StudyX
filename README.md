@@ -90,8 +90,9 @@ weak-topic detection, summaries, and practice-question generation. Results are p
 authenticated student and can be reopened, renamed, copied, or deleted.
 
 The AI Edge Function requires at least one of `GEMINI_API_KEY` or `GROQ_API_KEY` configured as a
-Supabase Function Secret. The browser never receives provider keys. Apply the AI tools migration
-before using history rename or delete:
+Supabase Function Secret. An older secret named `gemini` is also recognized for compatibility.
+The browser never receives provider keys. Apply the AI tools migration before using history rename
+or delete:
 
 ```powershell
 cd C:\NoteShareWebsite

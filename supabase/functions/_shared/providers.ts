@@ -13,7 +13,7 @@ async function requestWithTimeout(url: string, init: RequestInit): Promise<Respo
 }
 
 async function callGemini(prompt: string): Promise<ProviderResult> {
-  const key = Deno.env.get('GEMINI_API_KEY')
+  const key = Deno.env.get('GEMINI_API_KEY') ?? Deno.env.get('gemini')
   if (!key) throw new Error('GEMINI_NOT_CONFIGURED')
   const response = await requestWithTimeout(
     `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`,
@@ -64,5 +64,9 @@ export async function generateText(prompt: string): Promise<ProviderResult> {
 
 /** True when at least one provider key is present in the function's environment. */
 export function providerConfigured(): boolean {
-  return Boolean(Deno.env.get('GEMINI_API_KEY') || Deno.env.get('GROQ_API_KEY'))
+  return Boolean(
+    Deno.env.get('GEMINI_API_KEY') ||
+    Deno.env.get('gemini') ||
+    Deno.env.get('GROQ_API_KEY'),
+  )
 }
